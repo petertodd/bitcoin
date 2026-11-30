@@ -224,24 +224,23 @@ class ReplaceByFeeTest(BitcoinTestFramework):
         dbl_tx_hex = dbl_tx.serialize().hex()
 
         # DISABLED: RBFR does accept this
-        return
 
-        # This will raise an exception due to insufficient fee-rate
-        reject_reason = "insufficient fee"
-        reject_details = f"{reject_reason}, rejecting replacement {dbl_tx.txid_hex}, new feerate 0.96153846 BTC/kvB <= old feerate 0.96153846 BTC/kvB"
-        res = self.nodes[0].testmempoolaccept(rawtxs=[dbl_tx_hex])[0]
-        assert_equal(res["reject-reason"], reject_reason)
-        assert_equal(res["reject-details"], reject_details)
-        assert_raises_rpc_error(-26, f"{reject_details}", self.nodes[0].sendrawtransaction, dbl_tx_hex, 0)
-
-        # Accepted with sufficient fee-rate
-        dbl_tx.vout[0].nValue = int(4.8 * COIN)
-        dbl_tx_hex = dbl_tx.serialize().hex()
-        self.nodes[0].sendrawtransaction(dbl_tx_hex, 0)
-
-        mempool = self.nodes[0].getrawmempool()
-        for doublespent_txid in chain_txids:
-            assert doublespent_txid not in mempool
+        # # This will raise an exception due to insufficient fee-rate
+        # reject_reason = "insufficient fee"
+        # reject_details = f"{reject_reason}, rejecting replacement {dbl_tx.txid_hex}, new feerate 0.96153846 BTC/kvB <= old feerate 0.96153846 BTC/kvB"
+        # res = self.nodes[0].testmempoolaccept(rawtxs=[dbl_tx_hex])[0]
+        # assert_equal(res["reject-reason"], reject_reason)
+        # assert_equal(res["reject-details"], reject_details)
+        # assert_raises_rpc_error(-26, f"{reject_details}", self.nodes[0].sendrawtransaction, dbl_tx_hex, 0)
+        #
+        # # Accepted with sufficient fee-rate
+        # dbl_tx.vout[0].nValue = int(4.8 * COIN)
+        # dbl_tx_hex = dbl_tx.serialize().hex()
+        # self.nodes[0].sendrawtransaction(dbl_tx_hex, 0)
+        #
+        # mempool = self.nodes[0].getrawmempool()
+        # for doublespent_txid in chain_txids:
+        #    assert doublespent_txid not in mempool
 
     def test_doublespend_tree(self):
         """Doublespend of a big tree of transactions"""
